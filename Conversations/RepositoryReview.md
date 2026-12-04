@@ -1,0 +1,49 @@
+# Repository Review
+
+## user
+
+review this repo
+
+## assistant
+
+The repository is in very good shape overall: it is compact, dependency-free, well-tested, and consistent across [Specification.md](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Specification.md), [Source/Extension.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Source/Extension.js), [package.json](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/package.json), and [README.md](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/README.md).
+
+I ran `.\Run.cmd -BuildOnly` (build + all 27 unit tests in [Tests/Extension.test.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Tests/Extension.test.js) pass) and inspected `copytextlocation-0.1.0.vsix` (it contains only `package.json`, `readme.md`, `LICENSE.txt`, and `Source/Extension.js`). I did not run `.\Run.cmd -Test` so I would not touch your live system clipboard.
+
+Here are the issues and cleanup items worth considering:
+
+### Code & scripts
+
+1. **`Run.ps1` terminates early on native stderr in Windows PowerShell 5.1** ([Run.ps1](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Run.ps1#L7), [Run.ps1](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Run.ps1#L34-L37))
+   - With `$ErrorActionPreference = 'Stop'`, piping `& $VisualStudioCodePath ... 2>&1 | Out-Host` turns the first stderr line from a failing build or test into a terminating `NativeCommandError`, cutting off the rest of the error output before `$LASTEXITCODE` is checked. Temporarily setting `$ErrorActionPreference = 'Continue'` around those calls avoids truncating failures.
+
+2. **`Scripts/Build.js` does not clean the output directory before copying** ([Scripts/Build.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Scripts/Build.js#L12-L19))
+   - `Build/CopyTextLocation` is overwritten in place, so if a file is ever renamed or removed from `manifest.files`, stale files will remain in `Build/CopyTextLocation`. Calling `fileSystem.rmSync(output, { recursive: true, force: true })` first ensures clean builds.
+
+3. **Minor warning wording mismatch for `Copy location`** ([Source/Extension.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Source/Extension.js#L4), [Source/Extension.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Source/Extension.js#L17-L20))
+   - Line 4 defines `description` (`'text and location'` vs `'location'`) and uses it in the untitled/scheme warning and clipboard error, but the empty-selection warning on line 18 hardcodes `'Select text to copy with its location.'` even for `Copy location`.
+   - [Tests/Extension.test.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Tests/Extension.test.js#L180-L194) only checks `state.warnings.length`, so wording mismatches aren't caught by tests.
+
+4. **Context menu sort-key collision with Paste** ([package.json](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/package.json#L38-L47))
+   - `copyTextAndLocation` uses `"group": "9_cutcopypaste@3"`, which ties with VS Code's built-in `Paste` action (`@1` Cut, `@2` Copy, `@3` Paste). Using `@2_1` / `@2_2` (immediately after Copy) or `@4` / `@5` (after Paste) makes the placement unambiguous.
+
+### Documentation & workflow
+
+5. **`README.md` runs `.\Run.ps1` directly, which fails under default PowerShell execution policy** ([README.md](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/README.md#L87-L91), [Tests/ExtensionHost.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Tests/ExtensionHost.js#L8))
+   - On this machine, `.\Run.ps1 -BuildOnly` fails with `PSSecurityException` because script execution is disabled, whereas `.\Run.cmd -BuildOnly` / `.\Run.cmd -Test` works because [Run.cmd](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Run.cmd#L1-L3) passes `-ExecutionPolicy Bypass` and forwards `%*`. Documenting `.\Run.cmd` for those flags (similar to the `npx.cmd` note on [README.md](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/README.md#L65-L69)) avoids that friction.
+
+6. **Personal machine commands in `README.md` are bundled inside the `.vsix`** ([README.md](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/README.md#L56-L61))
+   - Since `vsce` always packages `README.md` as `extension/readme.md`, the `C:\Users\K\...` batch snippet from commit `0dd5ef9` is embedded in the built `.vsix` and visible in VS Code's Extensions view. Fine for private use, but worth moving out of `README.md` if you ever distribute the extension. Also, `cd /d` is safer than `cd` in `cmd.exe` in case the terminal starts on another drive.
+
+7. **Tiny prose repetition in `README.md`** ([README.md](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/README.md#L30-L32))
+   - Line 30 ends with "With multiple selections, the primary selection is copied." and line 32 immediately starts with "Both commands use the primary selection...".
+
+### Repository hygiene & edge cases
+
+8. **Orphaned git worktree (~52 MB)**
+   - `.claude/worktrees/repo-review-2c52cb` is still registered as a detached worktree at `09e316b` (already merged into `main`) with 257 files (~52 MB of old `MyLogOutput` logs and an older VSIX). You can clean it up with `git worktree remove --force .claude/worktrees/repo-review-2c52cb`.
+
+9. **Multi-selection edge case (matches spec, untested)**
+   - If the primary selection is empty while a secondary selection is non-empty, VS Code's `editorHasSelection` context key is `true` so the menu item is shown, and running the command shows the empty-selection warning because [Source/Extension.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Source/Extension.js#L17-L20) checks only `editor.selection`. That matches the spec, and could optionally be pinned with a unit test.
+
+Let me know if you'd like me to apply any of these fixes or clean up the old worktree. This conversation is recorded in [Conversations/RepositoryReview.md](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Conversations/RepositoryReview.md).
