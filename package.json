@@ -38,12 +38,12 @@
         {
           "command": "copyTextLocation.copyTextAndLocation",
           "when": "editorHasSelection && (resourceScheme == file || resourceScheme == vscode-remote)",
-          "group": "9_cutcopypaste@3"
+          "group": "9_cutcopypaste@4"
         },
         {
           "command": "copyTextLocation.copyLocation",
           "when": "editorHasSelection && (resourceScheme == file || resourceScheme == vscode-remote)",
-          "group": "9_cutcopypaste@4"
+          "group": "9_cutcopypaste@5"
         }
       ]
     }

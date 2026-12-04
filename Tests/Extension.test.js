@@ -72,9 +72,12 @@ test('registers both contributed commands and disposes them with the extension',
     for (const command of manifest.contributes.commands) {
         assert.equal(command.enablement, 'editorHasSelection && (resourceScheme == file || resourceScheme == vscode-remote)');
     }
+    assert.deepEqual(
+        manifest.contributes.menus['editor/context'].map(item => item.group),
+        ['9_cutcopypaste@4', '9_cutcopypaste@5']
+    );
     for (const item of manifest.contributes.menus['editor/context']) {
         assert.equal(item.when, 'editorHasSelection && (resourceScheme == file || resourceScheme == vscode-remote)');
-        assert.ok(item.group.startsWith('9_cutcopypaste@'));
     }
     assert.equal(state.subscriptions.length, 2);
     for (const subscription of state.subscriptions) { subscription.dispose(); }
