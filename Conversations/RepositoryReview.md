@@ -87,3 +87,18 @@ One correction to my earlier message: VS Code parses the `@` suffix with `Number
 
 - **`9_cutcopypaste@2.1`** and **`9_cutcopypaste@2.2`** — places both together right after **Copy** and before **Paste**.
 - **`9_cutcopypaste@4`** and **`9_cutcopypaste@5`** — places both together right after **Paste**.
+
+## user
+
+fix this as you see fit
+
+## assistant
+
+Done. I updated the context menu sort keys in [package.json](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/package.json#L38-L47) to place both commands together right after **Paste**:
+
+- `copyTextLocation.copyTextAndLocation`: `9_cutcopypaste@4`
+- `copyTextLocation.copyLocation`: `9_cutcopypaste@5`
+
+Choosing `@4` / `@5` keeps **Cut**, **Copy**, and **Paste** contiguous in their usual positions (so **Paste** doesn't shift down when text is selected) while keeping both of your commands adjacent right below them.
+
+I also tightened the manifest test in [Tests/Extension.test.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Tests/Extension.test.js#L75-L78) to assert `['9_cutcopypaste@4', '9_cutcopypaste@5']`, ran `.\Run.cmd -BuildOnly` (build + all 27 unit tests pass), and committed the change as `d598bd0`.
