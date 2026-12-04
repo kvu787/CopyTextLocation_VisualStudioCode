@@ -47,3 +47,43 @@ Here are the issues and cleanup items worth considering:
    - If the primary selection is empty while a secondary selection is non-empty, VS Code's `editorHasSelection` context key is `true` so the menu item is shown, and running the command shows the empty-selection warning because [Source/Extension.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Source/Extension.js#L17-L20) checks only `editor.selection`. That matches the spec, and could optionally be pinned with a unit test.
 
 Let me know if you'd like me to apply any of these fixes or clean up the old worktree. This conversation is recorded in [Conversations/RepositoryReview.md](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Conversations/RepositoryReview.md).
+
+## user
+
+explain this:
+Context menu sort-key collision with Paste (package.json)
+
+copyTextAndLocation uses "group": "9_cutcopypaste@3", which ties with VS Code's built-in Paste action (@1 Cut, @2 Copy, @3 Paste). Using @2_1 / @2_2 (immediately after Copy) or @4 / @5 (after Paste) makes the placement unambiguous.
+
+## assistant
+
+In VS Code's right-click menu (`editor/context`), a `"group"` string like `"9_cutcopypaste@3"` has two parts:
+
+- **`9_cutcopypaste`**: the section of the context menu (the divider-separated section containing Cut, Copy, and Paste).
+- **`@3`**: a numeric sort key (`Number(...)`) controlling the order of items **inside** that section.
+
+VS Code's built-in items in `9_cutcopypaste` use:
+
+- **Cut** = `1`
+- **Copy** = `2`
+- **Paste** = `3`
+
+Right now, [package.json](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/package.json#L38-L47) sets:
+
+- **Copy text and location** = `9_cutcopypaste@3` (order `3`)
+- **Copy location** = `9_cutcopypaste@4` (order `4`)
+
+Because **Copy text and location** and **Paste** both have order `3`, VS Code breaks the tie alphabetically by title. In English, `"Copy text and location"` sorts before `"Paste"`, while **Copy location** (`4`) sorts after `"Paste"`, which splits your two commands across **Paste**:
+
+1. Cut (`1`)
+2. Copy (`2`)
+3. **Copy text and location** (`3`)
+4. Paste (`3`)
+5. **Copy location** (`4`)
+
+(In another UI language where the translated label for Paste sorts before `"Copy text and location"`, the order flips.)
+
+One correction to my earlier message: VS Code parses the `@` suffix with `Number(...)`, so `@2_1` would parse as `NaN` (not a valid number) and fall to the end of the group. To keep both commands together cleanly, use valid numbers:
+
+- **`9_cutcopypaste@2.1`** and **`9_cutcopypaste@2.2`** — places both together right after **Copy** and before **Paste**.
+- **`9_cutcopypaste@4`** and **`9_cutcopypaste@5`** — places both together right after **Paste**.
