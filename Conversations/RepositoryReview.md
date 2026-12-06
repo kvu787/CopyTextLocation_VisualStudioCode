@@ -132,3 +132,16 @@ To place both commands together without colliding with any built-in item:
 - **`9_cutcopypaste@2.1`** and **`9_cutcopypaste@2.2`** — places both right after **Copy** and before **Paste** (`Cut`, `Copy`, `Copy text and location`, `Copy location`, `Paste`).
 
 Would you like me to update [package.json](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/package.json) and [Tests/Extension.test.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Tests/Extension.test.js) to `@5` / `@6` (or `@2.1` / `@2.2`)?
+
+## user
+
+do this one: 9_cutcopypaste@2.1 and 9_cutcopypaste@2.2 — places both right after Copy and before Paste (Cut, Copy, Copy text and location, Copy location, Paste).
+
+## assistant
+
+Done. I verified in your installed VS Code bundle that `group` order suffixes are parsed with `Number(...)` (so `2.1` and `2.2` sort cleanly between **Copy** at `2` and **Copy As** / **Paste** at `3` / `4`), then updated:
+
+- [package.json](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/package.json#L38-L47) to `9_cutcopypaste@2.1` (`copyTextLocation.copyTextAndLocation`) and `9_cutcopypaste@2.2` (`copyTextLocation.copyLocation`)
+- [Tests/Extension.test.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Tests/Extension.test.js#L75-L78) to assert `['9_cutcopypaste@2.1', '9_cutcopypaste@2.2']`
+
+`.\Run.cmd -BuildOnly` succeeded (build + all 27 unit tests pass), and the change is committed as `d4aa976`. Repackage and reinstall the `.vsix` (or launch `Run.cmd` for a development window) to see the updated order in VS Code.
