@@ -102,3 +102,33 @@ Done. I updated the context menu sort keys in [package.json](file:///c:/Users/K/
 Choosing `@4` / `@5` keeps **Cut**, **Copy**, and **Paste** contiguous in their usual positions (so **Paste** doesn't shift down when text is selected) while keeping both of your commands adjacent right below them.
 
 I also tightened the manifest test in [Tests/Extension.test.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Tests/Extension.test.js#L75-L78) to assert `['9_cutcopypaste@4', '9_cutcopypaste@5']`, ran `.\Run.cmd -BuildOnly` (build + all 27 unit tests pass), and committed the change as `d598bd0`.
+
+## user
+
+is this the expected result?
+
+![Screenshot 2026-12-05 174424.png](RepositoryReviewContextMenu.png)
+
+## user
+
+"C:\Users\K\Pictures\Screenshots\Screenshot 2026-12-05 174424.png"
+
+## assistant
+
+No — that is not the expected result, and that was my mistake.
+
+I checked your installed VS Code's actual `workbench.desktop.main.js` bundle directly instead of assuming, and its built-in `9_cutcopypaste` order numbers in `editor/context` are:
+
+- **Cut** = `1`
+- **Copy** = `2`
+- **Copy As** (submenu, hidden when empty) = `3`
+- **Paste** = `4`
+
+Because **Paste** is `4` (not `3`), setting your commands to `@4` and `@5` caused **Copy text and location** (`@4`) to tie with **Paste** (`4`) and sort alphabetically before `"Paste"`, while **Copy location** (`@5`) sorted after `"Paste"` — splitting your two commands across **Paste**.
+
+To place both commands together without colliding with any built-in item:
+
+- **`9_cutcopypaste@5`** and **`9_cutcopypaste@6`** — places both right after **Paste** (`Cut`, `Copy`, `Paste`, `Copy text and location`, `Copy location`).
+- **`9_cutcopypaste@2.1`** and **`9_cutcopypaste@2.2`** — places both right after **Copy** and before **Paste** (`Cut`, `Copy`, `Copy text and location`, `Copy location`, `Paste`).
+
+Would you like me to update [package.json](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/package.json) and [Tests/Extension.test.js](file:///c:/Users/K/Repository/CopyTextLocation_VisualStudioCode/Tests/Extension.test.js) to `@5` / `@6` (or `@2.1` / `@2.2`)?
