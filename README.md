@@ -33,48 +33,20 @@ Both commands use the primary selection and are shown for nonempty selections in
 
 ## Install into VS Code
 
-Follow these steps to install the extension for everyday use on Windows, macOS, or Linux. A `.vsix` file is the extension's installable package. If you already have one, skip to step 5.
+- Create the `.vsix` file with this:
 
-1. **Install the prerequisites.** You need [Visual Studio Code](https://code.visualstudio.com/) 1.85 or newer and [Node.js](https://nodejs.org/) 22 or newer with npm. Node.js/npm are needed to create the package; the [VS Code packaging tool requires Node.js 22 or newer](https://github.com/microsoft/vscode-vsce#requirements). Restart VS Code after installing Node.js so its terminal can find it.
+```cmd
+REM copy/paste batch commands for my machine
+cd "C:\Users\K\Repository\CopyTextLocation_VisualStudioCode"
+set "PATH=C:\Users\K\Program\node-v26.15.1-win-x64;%PATH%"
+npx "--yes" "@vscode/vsce" "package" "--no-dependencies"
+```
 
-2. **Get the extension's source files.** Download this [repository](https://github.com/kvu787/CopyTextLocation_VisualStudioCode) using **Code > Download ZIP** and extract it, or use an existing Git clone.
-
-3. **Open the repository folder in VS Code.** Choose **File > Open Folder...** and select the folder containing `package.json`, `README.md`, and `Source`. Then choose **Terminal > New Terminal**. Run the following to confirm Node.js is available:
-
-   ```text
-   node --version
-   ```
-
-   The result should be `v22.x.x` or newer. Run the next command in this same folder, where `package.json` is located.
-
-4. **Create the installable package.** Run:
-
-   ```text
-   npx --yes @vscode/vsce package --no-dependencies
-   ```
-
-   ```cmd
-   REM copy/paste batch commands for my machine
-   cd "C:\Users\K\Repository\CopyTextLocation_VisualStudioCode"
-   set "PATH=C:\Users\K\Program\node-v26.13.0-win-x64;%PATH%"
-   npx "--yes" "@vscode/vsce" "package" "--no-dependencies"
-   ```
-
-   This downloads the packaging tool as needed, runs the extension's build automatically, and creates `copytextlocation-0.1.0.vsix` in the repository folder. The version in the filename follows `package.json`. Wait for the command to finish successfully before continuing. Internet access is needed to download the packaging tool; no separate `npm install` or `Run.cmd` step is required.
-
-   On Windows, if PowerShell reports that `npx.ps1` cannot run because scripts are disabled, use this equivalent command:
-
-   ```powershell
-   npx.cmd --yes @vscode/vsce package --no-dependencies
-   ```
-
-5. **Install the package in your usual VS Code window.** Press **Ctrl+Shift+P** on Windows/Linux or **Cmd+Shift+P** on macOS to open the Command Palette. Run **Extensions: Install from VSIX...**, select the `.vsix` file created in step 4 (or the one you already have), and complete the installation. If VS Code asks you to reload, do so. This is VS Code's [standard VSIX installation process](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#install-from-a-vsix).
-
-6. **Confirm that it is installed.** Open the Extensions view and search for `@installed Copy Text and Location`. The extension should appear and be enabled.
-
-7. **Try it.** Open a file saved on disk, select some text, right-click the selection, and choose **Copy text and location**. Paste into another editor to check that the first triple-backtick block contains the file path with range followed by the coordinate note, and the second contains the selected text. Repeat with **Copy location** to copy only the first block. Both commands require a nonempty selection in a supported file; save a new untitled file before trying them.
-
-To install an updated copy, repeat the packaging and installation steps with the updated source files.
+- Open vscode
+- Uninstall existing "Copy Text and Location" extension
+- Close and reopen vscode
+- Ctrl+Shift+P > Extensions: Install from VSIX...
+- Select the `.vsix` file you created
 
 ## Try in a development window on Windows
 
