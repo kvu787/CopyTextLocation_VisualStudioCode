@@ -49,8 +49,7 @@
     }
   },
   "scripts": {
-    "build": "node Scripts/Build.js",
     "test": "node --test Tests/Extension.test.js",
-    "vscode:prepublish": "node Scripts/Build.js"
+    "vscode:prepublish": "node --test Tests/Extension.test.js"
   }
 }
