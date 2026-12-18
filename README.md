@@ -2,7 +2,7 @@
 
 ## Description
 
-This is an extension for Visual Studio Code that provides commands to "Copy text and location" and "Copy location".
+This is an extension for Visual Studio Code that provides commands for "Copy text and location" and "Copy location".
 
 Select text in a file, right-click the selection, and choose **Copy text and location** or **Copy location**. Both commands are also available in the Command Palette.
 
